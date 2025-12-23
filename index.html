@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada People Analytics - Guia Interativo</title>
+    
+    <!-- React e ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.15), 0 15px 15px -5px rgba(0, 0, 0, 0.08); }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .slide-down { animation: slideDown 0.3s ease-out forwards; transform-origin: top; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideDown { from { opacity: 0; transform: scaleY(0); max-height: 0; } to { opacity: 1; transform: scaleY(1); max-height: 1000px; } }
+        
+        .visual-element { transition: all 0.4s ease; cursor: pointer; }
+        .visual-element:hover { transform: scale(1.05); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .venn-text, .chart-text { pointer-events: none; font-weight: bold; fill: #334155; text-anchor: middle; font-family: sans-serif; }
+        
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- COMPONENTES VISUAIS (SVG) ---
+        
+        const VennDiagram = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 400 320" className="w-full max-w-lg drop-shadow-sm">
+                    <circle cx="200" cy="110" r="90" fill="#bfdbfe" className="visual-element opacity-80 mix-blend-multiply text-blue-200" />
+                    <text x="200" y="80" className="venn-text" style={{fontSize: '16px'}}>ESTRATÉGIA</text>
+                    <circle cx="270" cy="210" r="90" fill="#bbf7d0" className="visual-element opacity-80 mix-blend-multiply text-green-200" />
+                    <text x="300" y="230" className="venn-text" style={{fontSize: '16px'}}>SISTEMAS</text>
+                    <circle cx="130" cy="210" r="90" fill="#ddd6fe" className="visual-element opacity-80 mix-blend-multiply text-violet-200" />
+                    <text x="100" y="230" className="venn-text" style={{fontSize: '16px'}}>ESTATÍSTICA</text>
+                    <circle cx="200" cy="180" r="50" fill="#fcd34d" className="visual-element opacity-90" stroke="white" strokeWidth="2" />
+                    <text x="200" y="185" className="venn-text font-extrabold" style={{fontSize: '14px'}}>CIÊNCIA</text>
+                </svg>
+                <p className="text-base text-slate-400 mt-2 italic">Interseção = People Analytics</p>
+            </div>
+        );
+
+        const JourneyVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 420 180" className="w-full max-w-xl">
+                    <path d="M40,90 C80,90 100,50 125,50 C150,50 170,130 210,130 C250,130 270,50 295,50 C320,50 340,90 380,90" fill="none" stroke="#94a3b8" strokeWidth="3" strokeDasharray="6 6" />
+                    
+                    <g className="visual-element">
+                        <circle cx="40" cy="90" r="22" className="fill-red-100 stroke-red-500" strokeWidth="2" />
+                        <text x="40" y="96" className="venn-text" style={{fontSize: '16px'}}>1</text>
+                        <text x="40" y="128" className="venn-text" style={{fontSize: '10px', fill: '#64748b', fontWeight: 'bold'}}>PROBLEMA</text>
+                    </g>
+                    <g className="visual-element">
+                        <circle cx="125" cy="50" r="22" className="fill-orange-100 stroke-orange-500" strokeWidth="2" />
+                        <text x="125" y="56" className="venn-text" style={{fontSize: '16px'}}>2</text>
+                        <text x="125" y="20" className="venn-text" style={{fontSize: '10px', fill: '#64748b', fontWeight: 'bold'}}>ENTENDIMENTO</text>
+                    </g>
+                    <g className="visual-element">
+                        <circle cx="210" cy="130" r="22" className="fill-blue-100 stroke-blue-500" strokeWidth="2" />
+                        <text x="210" y="136" className="venn-text" style={{fontSize: '16px'}}>3</text>
+                        <text x="210" y="168" className="venn-text" style={{fontSize: '10px', fill: '#64748b', fontWeight: 'bold'}}>DADOS</text>
+                    </g>
+                    <g className="visual-element">
+                        <circle cx="295" cy="50" r="22" className="fill-amber-100 stroke-amber-500" strokeWidth="2" />
+                        <text x="295" y="56" className="venn-text" style={{fontSize: '16px'}}>4</text>
+                        <text x="295" y="20" className="venn-text" style={{fontSize: '10px', fill: '#64748b', fontWeight: 'bold'}}>INSIGHTS</text>
+                    </g>
+                    <g className="visual-element">
+                        <circle cx="380" cy="90" r="22" className="fill-emerald-100 stroke-emerald-500" strokeWidth="2" />
+                        <text x="380" y="96" className="venn-text" style={{fontSize: '16px'}}>5</text>
+                        <text x="380" y="128" className="venn-text" style={{fontSize: '10px', fill: '#64748b', fontWeight: 'bold'}}>AÇÕES</text>
+                    </g>
+                </svg>
+            </div>
+        );
+
+        const ScatterVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 300 200" className="w-full max-w-lg bg-white rounded border-2 border-slate-200">
+                    <line x1="40" y1="170" x2="280" y2="170" stroke="#94a3b8" strokeWidth="3" />
+                    <line x1="40" y1="20" x2="40" y2="170" stroke="#94a3b8" strokeWidth="3" />
+                    {[ [60, 150], [80, 140], [100, 130], [120, 110], [140, 100], [160, 90], [180, 70], [200, 60], [220, 40], [240, 50], [260, 30] ].map((pos, i) => (
+                        <circle key={i} cx={pos[0]} cy={pos[1]} r="7" fill="#059669" className="visual-element" />
+                    ))}
+                    <line x1="60" y1="150" x2="260" y2="30" stroke="#10b981" strokeWidth="3" strokeDasharray="6 4" opacity="0.7" />
+                    <text x="160" y="195" className="venn-text" style={{fontSize: '14px', fill: '#64748b'}}>Variável X</text>
+                    <text x="20" y="100" className="venn-text" style={{fontSize: '14px', fill: '#64748b', transform: 'rotate(-90deg)', transformOrigin: '20px 100px'}}>Variável Y</text>
+                </svg>
+            </div>
+        );
+
+        const NetworkVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 300 200" className="w-full max-w-lg">
+                    <g stroke="#cbd5e1" strokeWidth="2">
+                        <line x1="150" y1="100" x2="100" y2="60" /><line x1="150" y1="100" x2="200" y2="60" /><line x1="150" y1="100" x2="100" y2="140" /><line x1="150" y1="100" x2="200" y2="140" /><line x1="150" y1="100" x2="250" y2="100" /><line x1="100" y1="60" x2="200" y2="60" />
+                    </g>
+                    <circle cx="150" cy="100" r="20" fill="#8b5cf6" className="visual-element" />
+                    <circle cx="100" cy="60" r="10" fill="#c4b5fd" /><circle cx="200" cy="60" r="10" fill="#c4b5fd" /><circle cx="100" cy="140" r="10" fill="#c4b5fd" /><circle cx="200" cy="140" r="10" fill="#c4b5fd" /><circle cx="250" cy="100" r="10" fill="#c4b5fd" />
+                    <text x="150" y="145" className="venn-text" style={{fontSize: '14px', fill: '#7c3aed', fontWeight:'bold'}}>Influenciador</text>
+                </svg>
+            </div>
+        );
+
+        const StoryVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 400 220" className="w-full max-w-lg">
+                    <line x1="40" y1="180" x2="360" y2="180" stroke="#cbd5e1" strokeWidth="2" />
+                    <rect x="60" y="80" width="40" height="100" fill="#e2e8f0" className="visual-element" />
+                    <rect x="120" y="120" width="40" height="60" fill="#e2e8f0" className="visual-element" />
+                    <rect x="180" y="60" width="40" height="120" fill="#e2e8f0" className="visual-element" />
+                    <rect x="300" y="100" width="40" height="80" fill="#e2e8f0" className="visual-element" />
+                    <rect x="240" y="40" width="40" height="140" fill="#f97316" className="visual-element" />
+                    <path d="M260,40 L260,20 L290,20" fill="none" stroke="#f97316" strokeWidth="2" strokeDasharray="4 2" />
+                    <text x="300" y="25" className="venn-text" style={{fontSize: '16px', fill: '#c2410c', fontWeight: 'bold', textAnchor: 'start'}}>INSIGHT</text>
+                    <text x="80" y="200" className="venn-text" style={{fontSize: '12px', fill: '#94a3b8'}}>Q1</text>
+                    <text x="140" y="200" className="venn-text" style={{fontSize: '12px', fill: '#94a3b8'}}>Q2</text>
+                    <text x="200" y="200" className="venn-text" style={{fontSize: '12px', fill: '#94a3b8'}}>Q3</text>
+                    <text x="260" y="200" className="venn-text" style={{fontSize: '14px', fill: '#f97316', fontWeight: 'bold'}}>Q4</text>
+                    <text x="320" y="200" className="venn-text" style={{fontSize: '12px', fill: '#94a3b8'}}>Q1</text>
+                </svg>
+                <p className="text-base text-slate-400 mt-2 italic">Foque a atenção no que importa</p>
+            </div>
+        );
+
+        const ShieldVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 300 320" className="w-full max-w-md drop-shadow-md">
+                    <path d="M150 300 C 50 250, 20 150, 20 50 L 150 10 L 280 50 C 280 150, 250 250, 150 300 Z" fill="#fecdd3" stroke="#e11d48" strokeWidth="4" className="visual-element" />
+                    <circle cx="150" cy="140" r="50" fill="white" stroke="#e11d48" strokeWidth="3" />
+                    <rect x="130" y="130" width="40" height="35" rx="4" fill="#e11d48" />
+                    <path d="M135 130 L 135 115 C 135 105, 165 105, 165 115 L 165 130" fill="none" stroke="#e11d48" strokeWidth="4" />
+                    <text x="150" y="220" className="venn-text" style={{fontSize: '18px', fill: '#9f1239', fontWeight: 'bold'}}>DADOS PESSOAIS</text>
+                    <text x="80" y="100" className="venn-text" style={{fontSize: '14px', fill: '#be123c', transform: 'rotate(-15deg)'}}>LGPD</text>
+                    <text x="220" y="100" className="venn-text" style={{fontSize: '14px', fill: '#be123c', transform: 'rotate(15deg)'}}>ÉTICA</text>
+                    <text x="150" y="260" className="venn-text" style={{fontSize: '14px', fill: '#be123c'}}>GOVERNANÇA</text>
+                </svg>
+                <p className="text-base text-slate-400 mt-2 italic">O tripé da proteção de dados</p>
+            </div>
+        );
+
+        const ProjectCycleVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 400 300" className="w-full max-w-lg">
+                    <circle cx="200" cy="150" r="90" fill="none" stroke="#f1f5f9" strokeWidth="20" opacity="0.5" />
+                    <path d="M200,60 A90,90 0 0,1 278,195" fill="none" stroke="#3b82f6" strokeWidth="20" strokeLinecap="round" />
+                    <text x="300" y="120" className="venn-text" style={{fontSize: '18px', fill: '#3b82f6', fontWeight: 'bold', textAnchor: 'start'}}>1. DEFINIR</text>
+                    <path d="M265,215 A90,90 0 0,1 135,215" fill="none" stroke="#10b981" strokeWidth="20" strokeLinecap="round" />
+                    <text x="200" y="270" className="venn-text" style={{fontSize: '18px', fill: '#10b981', fontWeight: 'bold', textAnchor: 'middle'}}>2. MEDIR</text>
+                    <path d="M122,195 A90,90 0 0,1 200,60" fill="none" stroke="#f59e0b" strokeWidth="20" strokeLinecap="round" />
+                    <text x="100" y="120" className="venn-text" style={{fontSize: '18px', fill: '#f59e0b', fontWeight: 'bold', textAnchor: 'end'}}>3. AGIR</text>
+                    <text x="200" y="145" className="venn-text" style={{fontSize: '16px', fill: '#64748b', fontWeight: 'bold'}}>CICLO</text>
+                    <text x="200" y="170" className="venn-text" style={{fontSize: '16px', fill: '#64748b', fontWeight: 'bold'}}>ÁGIL</text>
+                </svg>
+                <p className="text-base text-slate-400 mt-2 italic">Execução iterativa</p>
+            </div>
+        );
+
+        const SkillsVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 300 250" className="w-full max-w-xs">
+                    <rect x="50" y="50" width="200" height="30" rx="6" fill="#a78bfa" />
+                    <text x="150" y="70" className="venn-text" style={{fontSize: '10px', fill: 'white'}}>RH Generalista / Negócios</text>
+                    <rect x="135" y="80" width="30" height="130" rx="6" fill="#7c3aed" />
+                    <text x="150" y="160" className="venn-text" style={{fontSize: '10px', fill: 'white', writingMode: 'vertical-rl', textOrientation: 'upright'}}>Analytics</text>
+                    <text x="150" y="30" className="venn-text" style={{fontSize: '14px', fill: '#4c1d95', fontWeight: 'bold'}}>Profissional T-Shaped</text>
+                </svg>
+            </div>
+        );
+
+        const ChecklistVisual = () => (
+            <div className="flex flex-col items-center justify-center h-full w-full py-4">
+                <svg viewBox="0 0 300 250" className="w-full max-w-xs">
+                    <rect x="70" y="20" width="160" height="210" rx="5" fill="white" stroke="#cbd5e1" strokeWidth="2" />
+                    <rect x="90" y="40" width="20" height="20" rx="2" fill="#10b981" />
+                    <path d="M95,50 L100,55 L105,45" stroke="white" strokeWidth="2" fill="none" />
+                    <rect x="120" y="45" width="90" height="10" rx="2" fill="#e2e8f0" />
+                    <rect x="90" y="80" width="20" height="20" rx="2" fill="#10b981" />
+                    <path d="M95,90 L100,95 L105,85" stroke="white" strokeWidth="2" fill="none" />
+                    <rect x="120" y="85" width="90" height="10" rx="2" fill="#e2e8f0" />
+                    <rect x="90" y="120" width="20" height="20" rx="2" fill="#10b981" />
+                    <path d="M95,130 L100,135 L105,125" stroke="white" strokeWidth="2" fill="none" />
+                    <rect x="120" y="125" width="90" height="10" rx="2" fill="#e2e8f0" />
+                    <text x="150" y="200" className="venn-text" style={{fontSize: '12px', fill: '#059669', fontWeight: 'bold'}}>COMPLIANCE</text>
+                </svg>
+            </div>
+        );
+
+        // --- COMPONENTE EXPANDÍVEL ---
+        const ExpandablePoint = ({ title, content, extraContent, color }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [showDeepDive, setShowDeepDive] = useState(false);
+            
+            const Chevron = ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            );
+
+            return (
+                <div className={`mb-4 border-l-4 ${isOpen ? color.replace('bg-', 'border-') : 'border-slate-300'} bg-white rounded-r-lg shadow-sm transition-all duration-300`}>
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full text-left p-4 flex justify-between items-start focus:outline-none group"
+                    >
+                        <div className="flex gap-4 items-start text-slate-700 font-medium text-xl leading-relaxed">
+                            <div className={`mt-2 w-3 h-3 rounded-full ${color} shrink-0 group-hover:scale-125 transition-transform`}></div>
+                            <span className={isOpen ? 'font-bold text-slate-900' : ''}>{title}</span>
+                        </div>
+                        <div className={`transform transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'}`}>
+                            <Chevron className="w-6 h-6" />
+                        </div>
+                    </button>
+                    
+                    {isOpen && (
+                        <div className="px-4 pb-4 pl-11 slide-down">
+                            <div className="p-4 bg-slate-50 rounded-lg text-lg text-slate-600 leading-relaxed border border-slate-100">
+                                <p>{content}</p>
+                                
+                                {extraContent && (
+                                    <div className="mt-4">
+                                        <button 
+                                            onClick={() => setShowDeepDive(!showDeepDive)}
+                                            className={`flex items-center gap-2 font-bold text-sm uppercase tracking-wide transition-colors ${color.replace('bg-', 'text-')} hover:opacity-80`}
+                                        >
+                                            {showDeepDive ? "Recolher Detalhes" : "Aprofundar (Ver Mais)"}
+                                            <Chevron className={`w-4 h-4 transition-transform ${showDeepDive ? 'rotate-180' : ''}`} />
+                                        </button>
+                                        
+                                        {showDeepDive && (
+                                            <div className="mt-4 pt-4 border-t border-slate-200 slide-down">
+                                                {extraContent.map((item, idx) => (
+                                                    <div key={idx} className="mb-4 last:mb-0">
+                                                        <h5 className="font-bold text-slate-800 mb-1 text-base">{item.subtitle}</h5>
+                                                        <p className="text-slate-600 text-base">{item.text}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Icon = ({ name, className }) => {
+            useEffect(() => { if(window.lucide) window.lucide.createIcons(); }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        // --- DADOS DOS MÓDULOS PRINCIPAIS ---
+        const modules = [
+            {
+                id: 1,
+                title: "Conceitos Fundamentais",
+                icon: "Map",
+                color: "bg-blue-600",
+                textColor: "text-blue-600",
+                description: "Da intuição à ciência de dados.",
+                details: {
+                    summary: "People Analytics não é apenas 'RH com números'. É a aplicação do método científico na gestão de pessoas.",
+                    points: [
+                        { 
+                            title: "Evolução: Da Descoberta ao Valor", 
+                            content: "Segundo Ferrar & Green (Aula 2), saímos da era da 'Descoberta' (1911-2010), passamos pela 'Realização', 'Inovação' e chegamos à era do 'Valor' (2020-2025). O foco é Confiança, Inclusão e Propósito.",
+                            extraContent: [
+                                { subtitle: "1. Era da Descoberta (1911-2010)", text: "Foco na eficiência e produtividade (Taylorismo). O RH era operacional. Exemplo: Ford Motor Company usando análise científica para automatizar processos." },
+                                { subtitle: "2. Era da Realização (2010-2015)", text: "Advento do Big Data. O RH percebe que precisa medir para gerenciar. Foco em relatórios descritivos e eficiência de processos." },
+                                { subtitle: "3. Era da Inovação (2015-2020)", text: "Crescimento explosivo de ferramentas. Foco na experiência do colaborador e planejamento da força de trabalho. O RH começa a olhar para o futuro (Preditivo)." },
+                                { subtitle: "4. Era do Valor (2020-Atual)", text: "O atual momento. People Analytics não é apenas sobre ROI financeiro, mas sobre valor para o humano: Confiança, Inclusão, Propósito e Igualdade. O RH torna-se estratégico e ético." }
+                            ]
+                        },
+                        { 
+                            title: "Definição: Os 4 Pilares", 
+                            content: "O diagrama de Venn (Aula 2) mostra que PA é a interseção de: 1. ESTRATÉGIA, 2. CIÊNCIA, 3. ESTATÍSTICA e 4. SISTEMAS. Se faltar um, a análise fica incompleta.",
+                            extraContent: [
+                                { subtitle: "Estratégia", text: "Conexão direta com os objetivos do negócio. Não basta medir por medir." },
+                                { subtitle: "Ciência", text: "Uso de Psicologia, Economia e Sociologia para entender o comportamento humano." },
+                                { subtitle: "Estatística", text: "Ferramentas matemáticas para validar se o que vemos é real ou coincidência." },
+                                { subtitle: "Sistemas", text: "A tecnologia que permite coletar, armazenar e processar esses dados em escala." }
+                            ]
+                        },
+                        { 
+                            title: "Data Driven: Fim do 'Achismo'", 
+                            content: "Sair do 'feeling' para a decisão baseada em evidências. É a diferença entre 'Opinião' (pensamento pessoal) e 'Hipótese' (suposição testável).",
+                            extraContent: [
+                                { subtitle: "Opinião vs Hipótese", text: "'Acho que o salário está baixo' é opinião. 'Se aumentarmos o salário, o turnover cairá 10%' é uma hipótese testável." },
+                                { subtitle: "Objetivo", text: "Melhorar decisões, fazer predições precisas e compreender as causas raízes dos problemas organizacionais." }
+                            ]
+                        }
+                    ],
+                    insight: "PA não é uma ferramenta, é uma metodologia para resolver problemas de negócio.",
+                    visualType: "venn"
+                }
+            },
+            {
+                id: 2,
+                title: "A Jornada Analítica",
+                icon: "Route",
+                color: "bg-indigo-600",
+                textColor: "text-indigo-600",
+                description: "O ciclo de vida de um projeto de PA.",
+                details: {
+                    summary: "Não comece pelos dados! Comece pela dor do negócio.",
+                    points: [
+                        { 
+                            title: "O Ciclo da Jornada (5 Passos)", 
+                            content: "O ciclo consiste em: 1. Problema de Negócio > 2. Entendimento > 3. Dados > 4. Insights > 5. Ações.",
+                            extraContent: [
+                                { subtitle: "1. Problema de Negócio", text: "Qual a dor? Comece pela pergunta de negócio. Ex: Por que estamos perdendo talentos?" },
+                                { subtitle: "2. Entendimento", text: "Temos os dados necessários? Qualidade? Onde estão? Delimitação do problema." },
+                                { subtitle: "3. Dados", text: "Cruzamento e análise estatística. Correlação vs Causalidade. Indicadores." },
+                                { subtitle: "4. Insights", text: "Quebra de paradigmas. O que os dados revelaram? Descobertas e relação causa-efeito." },
+                                { subtitle: "5. Ações", text: "Tomada de decisão com base nos dados. Se não há ação, foi apenas um exercício acadêmico." }
+                            ]
+                        },
+                        { 
+                            title: "Mind Map como Ferramenta", 
+                            content: "Apresentado na Aula 4, o Mapa Mental ajuda a quebrar problemas complexos (ex: Turnover alto) em ramificações menores (Quem sai? Quando? De onde?). Isso facilita a criação de hipóteses específicas.",
+                            extraContent: [
+                                { subtitle: "Benefício", text: "Evita a paralisia por análise. Quebra um grande problema em pequenas partes investigáveis." },
+                                { subtitle: "Exemplo", text: "Turnover -> Quem? (Recém contratados) -> Onde? (TI) -> Por que? (Salário ou Liderança?)." }
+                            ]
+                        },
+                        { 
+                            title: "Níveis de Maturidade Analítica", 
+                            content: "Escada de valor: Descritiva (O que aconteceu? Relatórios) -> Diagnóstica (Por que aconteceu? Causa raiz) -> Preditiva (O que vai acontecer? Modelos) -> Prescritiva (Como fazer acontecer? Recomendações).",
+                            extraContent: [
+                                { subtitle: "Descritiva", text: "Olhar para o retrovisor. Ex: Taxa de Turnover do mês passado." },
+                                { subtitle: "Preditiva", text: "Olhar para o futuro. Ex: Qual a probabilidade de João sair no próximo mês?" }
+                            ]
+                        }
+                    ],
+                    insight: "Se você não sabe qual é a pergunta, os dados não vão te dar a resposta.",
+                    visualType: "journey"
+                }
+            },
+            {
+                id: 3,
+                title: "Estatística Essencial",
+                icon: "BarChart2",
+                color: "bg-emerald-600",
+                textColor: "text-emerald-600",
+                description: "Validando hipóteses com segurança.",
+                details: {
+                    summary: "Não precisamos ser matemáticos, mas precisamos ter letramento em dados.",
+                    points: [
+                        { 
+                            title: "Correlação ≠ Causalidade", 
+                            content: "Clássico exemplo da Aula 6: Venda de sorvetes e ataques de tubarão sobem juntos no verão. Existe correlação forte, mas um não causa o outro (correlação espúria). A variável oculta é o CALOR.",
+                            extraContent: [
+                                { subtitle: "O Perigo", text: "Assumir que A causa B só porque andam juntos. Ex: Treinamento e Vendas (foi o treino ou a economia?)." },
+                                { subtitle: "Como resolver", text: "Testes controlados ou análises multivariadas para isolar a variável." }
+                            ]
+                        },
+                        { 
+                            title: "Teste de Hipóteses (H0 vs H1)", 
+                            content: "Serve para provar que um resultado não foi 'sorte'. A Hipótese Nula (H0) diz que 'nada mudou'. A Alternativa (H1) diz que 'existe relação'. Usamos o p-valor (< 0.05) para rejeitar a nula e validar a descoberta com 95% de confiança.",
+                            extraContent: [
+                                { subtitle: "p-valor < 0.05", text: "O número mágico. Significa que há menos de 5% de chance do resultado ser aleatório." }
+                            ]
+                        },
+                        { 
+                            title: "Média vs Mediana", 
+                            content: "Em salários, a média mente (um CEO aumenta a média de todos). A mediana é mais honesta para entender a realidade da maioria.",
+                            extraContent: [
+                                { subtitle: "Exemplo Prático", text: "Se Bill Gates entra em um bar, a média de riqueza do bar vira bilionária. A mediana continua a mesma." }
+                            ]
+                        }
+                    ],
+                    insight: "Cuidado com correlações espúrias! O contexto é rei.",
+                    visualType: "scatter"
+                }
+            },
+            {
+                id: 4,
+                title: "Tecnologia & Inovação",
+                icon: "Cpu",
+                color: "bg-violet-600",
+                textColor: "text-violet-600",
+                description: "IA, Machine Learning e ONA.",
+                details: {
+                    summary: "A tecnologia potencializa a capacidade humana, não a substitui.",
+                    points: [
+                        { 
+                            title: "ONA (Organizational Network Analysis)", 
+                            content: "Mapeia a rede informal. Identifica quem são os 'Conectores Centrais' (gargalos de informação), 'Brokers' (pontes entre silos) e 'Periféricos' (isolados, risco de saída).",
+                            extraContent: [
+                                { subtitle: "Rede Informal", text: "O organograma mostra quem manda. O ONA mostra quem influencia e quem realmente resolve problemas. Permite medir o fluxo de informação e colaboração." },
+                                { subtitle: "Personas-Chave", text: "Conectores Centrais (pontos de influência, podem se tornar gargalos), Brokers (fazem pontes entre grupos isolados) e Periféricos (desconectados, risco de turnover se forem talentos)." }
+                            ]
+                        },
+                        { 
+                            title: "IA Generativa no RH", 
+                            content: "Uso do ChatGPT/LLMs para criar Job Descriptions, roteiros de entrevista personalizados e análise de sentimento em pesquisas de clima. Aumenta a eficiência, mas exige supervisão humana (human in the loop).",
+                            extraContent: [
+                                { subtitle: "Aplicações", text: "Triagem de currículos, respostas automáticas a dúvidas de benefícios, criação de planos de desenvolvimento individuais." }
+                            ]
+                        },
+                        { 
+                            title: "Perfil 'T-Shaped' do Profissional", 
+                            content: "Discutido na Aula 9. O profissional moderno precisa ter conhecimento amplo generalista (a barra horizontal do T) e profundidade em dados/tecnologia (a barra vertical).",
+                            extraContent: [
+                                { subtitle: "O Novo RH", text: "Não basta saber de leis trabalhistas e gestão de pessoas. É preciso entender de dados, ferramentas ágeis e tecnologia." }
+                            ]
+                        }
+                    ],
+                    insight: "O futuro é a colaboração Humano + IA.",
+                    visualType: "network"
+                }
+            },
+            {
+                id: 5,
+                title: "Visualização & Storytelling",
+                icon: "PieChart",
+                color: "bg-orange-500",
+                textColor: "text-orange-500",
+                description: "Transformando dados em histórias.",
+                details: {
+                    summary: "Um dado sem contexto é apenas ruído. Conte a história.",
+                    points: [
+                        { 
+                            title: "Princípios do Storytelling", 
+                            content: "Elimine a saturação (clutter). Se a tinta não traz informação nova, ela é ruído. Pense como um designer: foque a atenção do público no insight principal, não na complexidade do cálculo que você fez.",
+                            extraContent: [
+                                { subtitle: "Foco", text: "Não mostre tudo que você descobriu. Mostre apenas o que o tomador de decisão precisa saber para agir." }
+                            ]
+                        },
+                        { 
+                            title: "Design de Gráficos", 
+                            content: "Evite pizzas (difícil comparar áreas, use barras). Use cores estrategicamente para destacar o dado importante (atenção pré-atenta), não para decorar. Gráficos 3D distorcem a proporção e devem ser banidos.",
+                            extraContent: [
+                                { subtitle: "Regra de Ouro", text: "Se o gráfico precisa de muita explicação, ele está ruim. Ele deve falar por si só." }
+                            ]
+                        },
+                        { 
+                            title: "Contexto é Tudo", 
+                            content: "Nunca apresente um número solto. 'O turnover é 10%'. Isso é bom ou ruim? Compare com o histórico, com a meta ou com o mercado. Conte uma história com começo, meio e fim para engajar a liderança.",
+                            extraContent: [
+                                { subtitle: "Storytelling", text: "Contexto (Era uma vez) -> Conflito (O problema) -> Resolução (A ação proposta baseada nos dados)." }
+                            ]
+                        }
+                    ],
+                    insight: "Visualização não é fazer bonito, é fazer ser entendido.",
+                    visualType: "story"
+                }
+            },
+            {
+                id: 6,
+                title: "Ética, LGPD & Governança",
+                icon: "ShieldCheck",
+                color: "bg-rose-600",
+                textColor: "text-rose-600",
+                description: "Responsabilidade no uso de dados.",
+                details: {
+                    summary: "Com grandes poderes (dados), vêm grandes responsabilidades.",
+                    points: [
+                        { 
+                            title: "O Papel do Data Keeper", 
+                            content: "Introduzido na Aula 9. É o guardião da integridade dos dados. Responsável por garantir que o dado que entra no sistema é limpo, padronizado e seguro. Evita o problema de 'Garbage In, Garbage Out'.",
+                            extraContent: [
+                                { subtitle: "Missão", text: "Garantir a qualidade do dado na fonte. Sem isso, qualquer análise posterior estará comprometida." }
+                            ]
+                        },
+                        { 
+                            title: "LGPD no RH", 
+                            content: "Exige Transparência e Finalidade. Só colete o que for usar. O dado pertence ao titular (colaborador). Cuidado redobrado com dados sensíveis (saúde, biometria, filiação sindical).",
+                            extraContent: [
+                                { subtitle: "Princípios", text: "Finalidade (para que?), Necessidade (preciso mesmo?), Transparência (o dono sabe?) e Segurança." }
+                            ]
+                        },
+                        { 
+                            title: "Viés Algorítmico", 
+                            content: "Algoritmos aprendem com o passado. Se o passado foi preconceituoso (ex: contratação majoritária de homens), a IA pode perpetuar esse viés. A ética exige auditoria humana constante sobre os modelos preditivos.",
+                            extraContent: [
+                                { subtitle: "Exemplo", text: "Uma IA de recrutamento que penaliza currículos de mulheres porque aprendeu com o histórico da empresa." }
+                            ]
+                        }
+                    ],
+                    insight: "Ética é o freio que nos permite andar mais rápido com segurança.",
+                    visualType: "shield"
+                }
+            }
+        ];
+
+        // --- NOVOS MÓDULOS DE APLICAÇÃO (DISTINTOS) ---
+        const applicationModules = [
+            {
+                id: 7,
+                title: "Implementar a Jornada",
+                icon: "Rocket",
+                color: "bg-slate-800",
+                textColor: "text-slate-800",
+                description: "Aplicar o ciclo completo do PA.",
+                details: {
+                    summary: "Sair da teoria para a prática executando um projeto piloto seguindo as 6 etapas da Jornada Analítica.",
+                    points: [
+                        { title: "Definir o Problema (Mind Map)", content: "Começar mapeando uma dor real (ex: Turnover) usando a técnica de Mind Map da Aula 4.", extraContent: [{subtitle: "Ação", text: "Reunir stakeholders para desenhar o mapa mental do problema."}] },
+                        { title: "Gerar Hipóteses", content: "Criar suposições testáveis (H0 vs H1) antes de olhar os dados para evitar vieses.", extraContent: [{subtitle: "Ação", text: "Listar 3 hipóteses principais para testar com dados."}] },
+                        { title: "Plano de Ação (5W2H)", content: "Transformar insights em ações concretas usando a ferramenta 5W2H (Aula 8).", extraContent: [{subtitle: "Ação", text: "Definir quem faz o que, quando e como após a análise."}] }
+                    ],
+                    insight: "Não tente resolver tudo. Comece com um piloto (Quick Win).",
+                    visualType: "project"
+                }
+            },
+            {
+                id: 8,
+                title: "Estruturar o Time",
+                icon: "Users",
+                color: "bg-slate-800",
+                textColor: "text-slate-800",
+                description: "Definir papéis e competências.",
+                details: {
+                    summary: "Garantir que temos as pessoas certas nos lugares certos, desenvolvendo o perfil T-Shaped.",
+                    points: [
+                        { title: "Papel do Data Keeper", content: "Formalizar quem cuida da qualidade e entrada do dado (Aula 9). Sem isso, temos 'Garbage In, Garbage Out'.", extraContent: [{subtitle: "Ação", text: "Identificar na equipe quem tem perfil para ser o guardião dos dados."}] },
+                        { title: "Desenvolver o 'Tradutor'", content: "Alguém que conecte a linguagem de negócios com a linguagem técnica de dados.", extraContent: [{subtitle: "Ação", text: "Treinar BPs para traduzir dores de negócio em perguntas de dados."}] },
+                        { title: "Capacitação Contínua", content: "Focar em Letramento em Dados para todo o RH, não apenas para os analistas.", extraContent: [{subtitle: "Ação", text: "Criar trilhas de aprendizado básico em dados para todo o RH."}] }
+                    ],
+                    insight: "Ferramentas não resolvem problemas, pessoas capacitadas sim.",
+                    visualType: "skills"
+                }
+            },
+            {
+                id: 9,
+                title: "Estabelecer Governança",
+                icon: "Scale",
+                color: "bg-slate-800",
+                textColor: "text-slate-800",
+                description: "Garantir ética e compliance.",
+                details: {
+                    summary: "Criar as regras do jogo para que o uso de dados seja seguro, ético e legal.",
+                    points: [
+                        { title: "Comitê de Ética", content: "Criar um grupo multidisciplinar para validar projetos sensíveis antes da execução.", extraContent: [{subtitle: "Ação", text: "Formar comitê com RH, Jurídico e Compliance."}] },
+                        { title: "Compliance com LGPD", content: "Revisar bases de dados para garantir anonimização e finalidade clara (Aula 10).", extraContent: [{subtitle: "Ação", text: "Mapear todos os dados sensíveis usados em analytics."}] },
+                        { title: "Auditoria de Algoritmos", content: "Verificar se modelos preditivos não estão perpetuando vieses históricos.", extraContent: [{subtitle: "Ação", text: "Testar modelos periodicamente contra viés de gênero/raça."}] }
+                    ],
+                    insight: "Governança não é burocracia, é segurança para inovar.",
+                    visualType: "checklist"
+                }
+            }
+        ];
+
+        const App = () => {
+            const [activeModule, setActiveModule] = useState(null);
+
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [activeModule]);
+
+            const renderVisual = (type) => {
+                switch(type) {
+                    case 'venn': return <VennDiagram />;
+                    case 'journey': return <JourneyVisual />;
+                    case 'scatter': return <ScatterVisual />;
+                    case 'network': return <NetworkVisual />;
+                    case 'story': return <StoryVisual />;
+                    case 'shield': return <ShieldVisual />;
+                    case 'project': return <ProjectCycleVisual />;
+                    case 'skills': return <SkillsVisual />;
+                    case 'checklist': return <ChecklistVisual />;
+                    default: 
+                        return (
+                            <div className="flex flex-col items-center justify-center h-full min-h-[250px] text-slate-400">
+                                <Icon name="Image" className="w-24 h-24 mb-4 opacity-50" />
+                                <span className="font-semibold text-xl text-center">Conceito Visual</span>
+                            </div>
+                        );
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col font-sans">
+                    {/* Header */}
+                    <header className="bg-slate-900 text-white py-12 px-8 shadow-xl relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-8 opacity-5">
+                            <Icon name="BarChart2" className="w-64 h-64" />
+                        </div>
+                        <div className="max-w-6xl mx-auto relative z-10">
+                            <div className="flex items-center gap-2 mb-3 text-blue-400 font-bold tracking-widest text-base uppercase">
+                                <span>MAG Seguros</span><span>•</span><span>Conhecimento Compartilhado</span>
+                            </div>
+                            <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight tracking-tight">Curso People Analytics</h1>
+                            <p className="text-xl text-slate-300 max-w-3xl font-light">
+                                Um guia interativo para transformar dados de RH em decisões estratégicas.
+                            </p>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="flex-grow bg-slate-50 px-8 py-12">
+                        <div className="max-w-6xl mx-auto">
+                            
+                            {/* Intro */}
+                            <div className="bg-white rounded-xl p-8 mb-12 shadow-md border-l-[10px] border-blue-600 flex flex-col md:flex-row gap-6 items-start">
+                                <div className="bg-blue-50 p-4 rounded-full text-blue-600 shrink-0 mt-1">
+                                    <Icon name="Lightbulb" className="w-10 h-10" />
+                                </div>
+                                <div>
+                                    <h2 className="text-3xl font-bold text-slate-800 mb-3">O Propósito Deste Guia</h2>
+                                    <p className="text-slate-600 text-xl leading-relaxed">
+                                        Como podemos elevar a maturidade do nosso RH? 
+                                        Preparei uma jornada pelos <strong>6 pilares essenciais</strong> do curso da PUC-Rio. 
+                                        Clique nos cards para explorar cada conceito.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Cards Grid */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {modules.map((module) => (
+                                    <div 
+                                        key={module.id}
+                                        onClick={() => setActiveModule(module)}
+                                        className="bg-white rounded-xl shadow-md border border-slate-200 p-8 cursor-pointer card-hover transition-all duration-300 group flex flex-col"
+                                    >
+                                        <div className={`w-16 h-16 ${module.color} bg-opacity-10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                                            <Icon name={module.icon} className={`w-8 h-8 ${module.textColor}`} />
+                                        </div>
+                                        <h3 className="text-2xl font-bold text-slate-800 mb-3">{module.title}</h3>
+                                        <p className="text-slate-500 text-lg mb-6 leading-relaxed flex-grow">{module.description}</p>
+                                        <div className={`flex items-center text-base font-bold ${module.textColor} mt-auto`}>
+                                            Ver detalhes 
+                                            <Icon name="ArrowRight" className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Next Steps */}
+                            <div className="mt-20">
+                                <h3 className="text-3xl font-bold text-slate-800 mb-8 flex items-center gap-3">
+                                    <Icon name="Target" className="text-red-500 w-8 h-8" />
+                                    Próximos Passos & Aplicação
+                                </h3>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    {applicationModules.map((appModule) => (
+                                        <div 
+                                            key={appModule.id}
+                                            onClick={() => setActiveModule(appModule)}
+                                            className="bg-slate-800 text-white p-8 rounded-xl shadow-xl cursor-pointer hover:bg-slate-700 transition-colors transform hover:-translate-y-2 flex flex-col"
+                                        >
+                                            <div className="text-blue-400 mb-4">
+                                                <Icon name={appModule.icon} className="w-10 h-10"/>
+                                            </div>
+                                            <h4 className="text-xl font-bold mb-3">{appModule.title}</h4>
+                                            <p className="text-slate-300 text-base flex-grow">{appModule.description}</p>
+                                            <div className="mt-4 flex items-center text-blue-300 font-bold text-base">
+                                                Ver plano <Icon name="ArrowRight" className="ml-2 w-4 h-4" />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    <footer className="bg-white border-t border-slate-200 py-6 text-center text-slate-500 text-sm">
+                        <p>© 2025 Resumo Executivo - Baseado no curso da PUC-Rio</p>
+                    </footer>
+
+                    {/* Modal */}
+                    {activeModule && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md transition-opacity duration-300" onClick={() => setActiveModule(null)}>
+                            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] overflow-y-auto fade-in relative flex flex-col" onClick={e => e.stopPropagation()}>
+                                
+                                {/* Modal Header */}
+                                <div className={`${activeModule.color} p-8 text-white relative shrink-0`}>
+                                    <button onClick={() => setActiveModule(null)} className="absolute top-6 right-6 bg-white/20 hover:bg-white/30 rounded-full p-2 transition-all">
+                                        <Icon name="X" className="w-6 h-6 text-white" />
+                                    </button>
+                                    <div className="flex items-center gap-4">
+                                        <div className="bg-white/20 p-3 rounded-xl">
+                                            <Icon name={activeModule.icon || "Layers"} className="w-10 h-10 text-white" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-3xl font-bold mb-1">{activeModule.title}</h2>
+                                            <p className="text-white/90 text-xl">{activeModule.description}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Modal Body */}
+                                <div className="p-10 space-y-10 flex-grow overflow-y-auto">
+                                    
+                                    {/* Main Concept */}
+                                    <div>
+                                        <h3 className="text-lg uppercase tracking-wider font-extrabold text-slate-400 mb-4 flex items-center gap-2">
+                                            <Icon name="BookOpen" className="w-5 h-5" />
+                                            Resumo do Conceito
+                                        </h3>
+                                        <p className="text-2xl text-slate-800 leading-relaxed font-medium">
+                                            "{activeModule.details.summary}"
+                                        </p>
+                                    </div>
+
+                                    {/* Two Columns */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                                        
+                                        {/* Pontos Chave Expansíveis */}
+                                        <div className="space-y-4">
+                                            <h3 className="text-lg uppercase tracking-wider font-extrabold text-slate-400 flex items-center gap-2">
+                                                <Icon name="List" className="w-5 h-5" />
+                                                Pontos Chave
+                                            </h3>
+                                            
+                                            {activeModule.details.points.map((point, idx) => (
+                                                <ExpandablePoint 
+                                                    key={idx}
+                                                    title={point.title}
+                                                    content={point.content}
+                                                    extraContent={point.extraContent}
+                                                    color={activeModule.color}
+                                                />
+                                            ))}
+                                        </div>
+
+                                        <div className="bg-slate-50 rounded-xl p-6 border-4 border-dashed border-slate-200 shadow-inner flex flex-col justify-center items-center text-center overflow-hidden relative min-h-[350px]">
+                                            <div className="absolute top-3 right-3 text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                                <Icon name="Image" className="w-3 h-3" />
+                                                Visualização
+                                            </div>
+                                            {renderVisual(activeModule.details.visualType)}
+                                        </div>
+                                    </div>
+
+                                    {/* Insight Box */}
+                                    <div className={`bg-amber-50 border-l-[10px] border-amber-400 p-6 rounded-r-xl flex gap-4 items-start mt-8`}>
+                                        <Icon name="Lightbulb" className="w-8 h-8 text-amber-500 shrink-0 mt-1" />
+                                        <div>
+                                            <h4 className="font-bold text-amber-800 mb-1 text-lg">Lição Aprendida (Takeaway)</h4>
+                                            <p className="text-amber-900/80 italic text-xl font-medium">
+                                                "{activeModule.details.insight}"
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
